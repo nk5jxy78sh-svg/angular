@@ -1,9 +1,30 @@
 <div class="container">
-  <h1>{{ title }}</h1>
+  <header>
+    <div class="header-top">
+      <h1>{{ title }}</h1>
+      <button class="theme-toggle" (click)="toggleTheme()">
+        {{ isDarkTheme ? '☀️ Light Mode' : '🌙 Dark Mode' }}
+      </button>
+    </div>
+    <div class="dashboard">
+      <div class="stat-card">
+        <span class="stat-label">Total</span>
+        <span class="stat-value">{{ totalTasks }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value">{{ completedTasksCount }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Progress</span>
+        <span class="stat-value">{{ completionPercentage }}%</span>
+      </div>
+    </div>
+  </header>
 
   <div class="input-section">
     <div class="input-row">
-      <input #todoInput type="text" placeholder="What needs to be done?" (keyup.enter)="addTask(todoInput.value, categorySelect.value, prioritySelect.value); todoInput.value = ''">
+      <input #todoInput type="text" placeholder="What needs to be done?" (keyup.enter)="addTask(todoInput.value, categorySelect.value, prioritySelect.value, dateInput.value); todoInput.value = ''; dateInput.value = ''">
     </div>
     <div class="input-row">
       <select #categorySelect>
@@ -18,35 +39,44 @@
         <option value="Medium" selected>Medium Priority</option>
         <option value="High">High Priority</option>
       </select>
-      <button class="add-btn" (click)="addTask(todoInput.value, categorySelect.value, prioritySelect.value); todoInput.value = ''">Add Task</button>
+      <input #dateInput type="date">
+      <button class="add-btn" (click)="addTask(todoInput.value, categorySelect.value, prioritySelect.value, dateInput.value); todoInput.value = ''; dateInput.value = ''">Add Task</button>
     </div>
   </div>
 
   <div class="task-filters">
-    <input type="text" [(ngModel)]="searchQuery" placeholder="Search tasks...">
-    <select [(ngModel)]="selectedCategory">
-      <option value="All">All Categories</option>
-      <option value="Work">Work</option>
-      <option value="Personal">Personal</option>
-      <option value="Shopping">Shopping</option>
-      <option value="Health">Health</option>
-      <option value="General">General</option>
-    </select>
+    <div class="search-box">
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search tasks...">
+    </div>
+    <div class="filter-box">
+      <select [(ngModel)]="selectedCategory">
+        <option value="All">All Categories</option>
+        <option value="Work">Work</option>
+        <option value="Personal">Personal</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Health">Health</option>
+        <option value="General">General</option>
+      </select>
+    </div>
   </div>
 
-  <ul class="todo-list">
+  <ul class="todo-list" [@listAnimation]="filteredTasks.length">
     <li *ngFor="let task of filteredTasks" [class.completed]="task.completed" [class]="'priority-' + task.priority.toLowerCase()">
       <div class="task-info">
         <input type="checkbox" [checked]="task.completed" (change)="toggleComplete(task)">
 
         <div *ngIf="editingTaskId !== task.id; else editMode" class="task-display">
           <span class="task-text" (dblclick)="startEdit(task)">{{ task.text }}</span>
-          <span class="task-meta">[{{ task.category }}]</span>
+          <div class="meta-tags">
+            <span class="task-meta">[{{ task.category }}]</span>
+            <span class="task-date" *ngIf="task.dueDate">📅 {{ task.dueDate }}</span>
+          </div>
         </div>
 
         <ng-template #editMode>
           <div class="edit-controls">
             <input type="text" [(ngModel)]="editingTaskText" (keyup.enter)="saveEdit()" (keyup.escape)="cancelEdit()" autofocus>
+            <input type="date" [(ngModel)]="editingTaskDueDate">
             <button class="save-btn" (click)="saveEdit()">Save</button>
             <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
           </div>

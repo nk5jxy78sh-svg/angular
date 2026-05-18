@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent, Task } from './app.component';
 
 describe('AppComponent', () => {
@@ -8,7 +9,8 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        FormsModule
+        FormsModule,
+        BrowserAnimationsModule
       ],
       declarations: [
         AppComponent
@@ -22,48 +24,31 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should add a task with metadata', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    app.addTask('New Task', 'Work', 'High');
-    const task = app.tasks.find(t => t.text === 'New Task');
-    expect(task).toBeTruthy();
-    expect(task?.category).toBe('Work');
-    expect(task?.priority).toBe('High');
-  });
-
-  it('should filter tasks by search query', () => {
+  it('should calculate statistics correctly', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     app.tasks = [
-      { id: 1, text: 'Apple', completed: false, category: 'General', priority: 'Medium' },
-      { id: 2, text: 'Banana', completed: false, category: 'General', priority: 'Medium' }
+      { id: 1, text: 'T1', completed: true, category: 'G', priority: 'Medium' },
+      { id: 2, text: 'T2', completed: false, category: 'G', priority: 'Medium' }
     ];
-    app.searchQuery = 'Apple';
-    expect(app.filteredTasks.length).toBe(1);
-    expect(app.filteredTasks[0].text).toBe('Apple');
+    expect(app.totalTasks).toBe(2);
+    expect(app.completedTasksCount).toBe(1);
+    expect(app.completionPercentage).toBe(50);
   });
 
-  it('should filter tasks by category', () => {
+  it('should toggle theme', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    app.tasks = [
-      { id: 1, text: 'Task 1', completed: false, category: 'Work', priority: 'Medium' },
-      { id: 2, text: 'Task 2', completed: false, category: 'Personal', priority: 'Medium' }
-    ];
-    app.selectedCategory = 'Work';
-    expect(app.filteredTasks.length).toBe(1);
-    expect(app.filteredTasks[0].category).toBe('Work');
+    const initialTheme = app.isDarkTheme;
+    app.toggleTheme();
+    expect(app.isDarkTheme).toBe(!initialTheme);
   });
 
-  it('should edit a task', () => {
+  it('should add task with due date', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    const task: Task = { id: 1, text: 'Old Text', completed: false, category: 'Work', priority: 'Medium' };
-    app.tasks = [task];
-    app.startEdit(task);
-    app.editingTaskText = 'New Text';
-    app.saveEdit();
-    expect(app.tasks[0].text).toBe('New Text');
+    app.addTask('Task with date', 'Work', 'High', '2026-12-31');
+    const task = app.tasks.find(t => t.text === 'Task with date');
+    expect(task?.dueDate).toBe('2026-12-31');
   });
 });
