@@ -1,4 +1,5 @@
 {
+  "name": "advanced-todo-app",
   "private": true,
   "scripts": {
     "ng": "ng",
